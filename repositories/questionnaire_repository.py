@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from domain.entities import Анкета
+from contracts import ДанныеГражданина
+from domain.entities import Анкета, ИностранныйГражданин
 
 
 class ХранилищеАнкет:
@@ -21,3 +22,11 @@ class ХранилищеАнкет:
 
     def получитьПоId(self, идентификатор: str) -> Анкета | None:
         return self.анкеты.get(str(идентификатор))
+
+    def найтиГражданина(self, данные: ДанныеГражданина) -> ИностранныйГражданин | None:
+        """Поиск по текущим данным, в том числе после исправления паспорта."""
+        for анкета in self.анкеты.values():
+            гражданин = анкета.гражданин
+            if гражданин is not None and гражданин.предоставитьДанные() == данные:
+                return гражданин
+        return None
